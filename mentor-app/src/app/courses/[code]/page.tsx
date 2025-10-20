@@ -26,10 +26,16 @@ export default function CoursePage({ params }: { params: { code: string } }) {
   const header = useMemo(() => (
     <div style={{ marginBottom: 16 }}>
       <h2 style={{ margin: 0 }}>{code} – oversikt</h2>
-      <div style={{ fontSize: 13, color:"#475569" }}>
+      <div style={{ display:"flex", gap:12, fontSize: 13, color:"#475569" }}>
         <a href={`/today?course=${encodeURIComponent(code)}`} style={{ textDecoration:"none", color:"#0f5ef7" }}>
           Se dagens plan for {code}
         </a>
+        {/* NYTT: Hurtigknapp for IOS3100 seed */}
+        {code === "IOS3100" && (
+          <a href="/ios3100/start" style={{ textDecoration:"none", color:"#0f5ef7" }}>
+            Start plan for IOS3100
+          </a>
+        )}
       </div>
     </div>
   ), [code]);
