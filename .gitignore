@@ -1,0 +1,30 @@
+# General
+.DS_Store
+*.log
+*.tsbuildinfo
+
+# Env
+.env
+.env.local
+.env.*.local
+*.env.local
+
+# Node / Next
+node_modules/
+.next/
+.turbo/
+.vercel/
+out/
+dist/
+
+# App-specific
+mentor-app/.next/
+mentor-app/node_modules/
+mentor-app/tsconfig.tsbuildinfo
+mentor-app/.env.local
+
+# Tooling
+.cursor/
+
+# Supabase
+.supabase/

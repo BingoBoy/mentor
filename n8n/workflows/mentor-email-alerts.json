@@ -1,0 +1,150 @@
+{
+  "name": "Mentor – Email Alerts",
+  "nodes": [
+    {
+      "parameters": {
+        "triggerTimes": {
+          "item": [
+            { "hour": 7, "minute": 30, "weekday": "monday" },
+            { "hour": 7, "minute": 30, "weekday": "tuesday" },
+            { "hour": 7, "minute": 30, "weekday": "wednesday" },
+            { "hour": 7, "minute": 30, "weekday": "thursday" },
+            { "hour": 7, "minute": 30, "weekday": "friday" },
+            { "hour": 9, "minute": 0, "weekday": "saturday" },
+            { "hour": 9, "minute": 0, "weekday": "sunday" }
+          ]
+        }
+      },
+      "id": "CronDaily",
+      "name": "Cron – Daily Kickoff",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 2,
+      "position": [-80, 200]
+    },
+    {
+      "parameters": {
+        "url": "={{$env.SUPABASE_URL}}/rest/rpc/get_daily_plan",
+        "options": { "timeout": 10000 },
+        "authentication": "predefinedCredentialType",
+        "sendBody": true,
+        "jsonParameters": true,
+        "responseFormat": "json",
+        "query": {},
+        "bodyParametersJson": "={\"p_user\":\"{{$env.USER_ID}}\",\"p_day\":\"{{new Date().toISOString().slice(0,10)}}\"}"
+      },
+      "id": "HTTP_DailyPlan",
+      "name": "HTTP – Supabase get_daily_plan",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [120, 200],
+      "credentials": { "httpHeaderAuth": { "id": "supabase-service-role", "name": "Supabase Service Role" } }
+    },
+    {
+      "parameters": { "options": {} },
+      "id": "Fn_PickTop3",
+      "name": "Function – Pick Top 3",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 2,
+      "position": [320, 200],
+      "notesInFlow": true
+    },
+    {
+      "parameters": { "filePath": "/data/email/daily_kickoff.html" },
+      "id": "ReadTemplate",
+      "name": "Read File – Daily Template",
+      "type": "n8n-nodes-base.readBinaryFile",
+      "typeVersion": 1,
+      "position": [520, 200]
+    },
+    {
+      "parameters": { "options": {} },
+      "id": "Fn_Render",
+      "name": "Function – Render HTML",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 2,
+      "position": [720, 200],
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{$env.FROM_EMAIL}}",
+        "fromName": "={{$env.FROM_NAME}}",
+        "toEmail": "={{$env.TO_EMAIL || \"student@example.com\"}}",
+        "subject": "Dagens plan",
+        "text": "Åpne HTML-versjonen.",
+        "html": "={{$json.rendered}}"
+      },
+      "id": "EmailDaily",
+      "name": "Email – Daily Kickoff",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [920, 200],
+      "credentials": { "smtp": { "id": "mentor-smtp", "name": "SMTP – Mentor" } }
+    },
+    {
+      "parameters": {
+        "triggerTimes": { "item": [ { "hour": 18, "minute": 0, "weekday": "sunday" } ] }
+      },
+      "id": "CronWeekly",
+      "name": "Cron – Weekly Review",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 2,
+      "position": [-80, 520]
+    },
+    {
+      "parameters": { "options": {} },
+      "id": "Fn_WeekStart",
+      "name": "Function – Compute Week Start",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 2,
+      "position": [120, 640]
+    },
+    {
+      "parameters": {
+        "url": "={{$env.SUPABASE_URL}}/rest/v_week_summary",
+        "options": {},
+        "authentication": "predefinedCredentialType",
+        "responseFormat": "json",
+        "jsonParameters": true,
+        "query": {
+          "parameters": [
+            { "name": "user_id", "value": "={{`eq.${$env.USER_ID}`}}" },
+            { "name": "week_start", "value": "={{`eq.${$json.weekStart}`}}" }
+          ]
+        }
+      },
+      "id": "HTTP_Week",
+      "name": "HTTP – v_week_summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [320, 520],
+      "credentials": { "httpHeaderAuth": { "id": "supabase-service-role", "name": "Supabase Service Role" } }
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{$env.FROM_EMAIL}}",
+        "fromName": "={{$env.FROM_NAME}}",
+        "toEmail": "={{$env.TO_EMAIL || \"student@example.com\"}}",
+        "subject": "Ukesoppsummering",
+        "text": "Se HTML.",
+        "html": "={{`<h2>Uke</h2><p>Fullførte: ${$json.tasks_done||0}</p><p>Tid brukt (est.): ${$json.minutes_done||0} min</p><p>Åpne: ${$json.tasks_open||0}</p>`}}"
+      },
+      "id": "EmailWeekly",
+      "name": "Email – Weekly Review",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [520, 520],
+      "credentials": { "smtp": { "id": "mentor-smtp", "name": "SMTP – Mentor" } }
+    }
+  ],
+  "connections": {
+    "Cron – Daily Kickoff": { "main": [ [ { "node": "HTTP – Supabase get_daily_plan", "type": "main", "index": 0 } ] ] },
+    "HTTP – Supabase get_daily_plan": { "main": [ [ { "node": "Function – Pick Top 3", "type": "main", "index": 0 } ] ] },
+    "Function – Pick Top 3": { "main": [ [ { "node": "Read File – Daily Template", "type": "main", "index": 0 } ] ] },
+    "Read File – Daily Template": { "main": [ [ { "node": "Function – Render HTML", "type": "main", "index": 0 } ] ] },
+    "Cron – Weekly Review": { "main": [ [ { "node": "Function – Compute Week Start", "type": "main", "index": 0 } ] ] },
+    "Function – Compute Week Start": { "main": [ [ { "node": "HTTP – v_week_summary", "type": "main", "index": 0 } ] ] },
+    "HTTP – v_week_summary": { "main": [ [ { "node": "Email – Weekly Review", "type": "main", "index": 0 } ] ] }
+  }
+}
+

@@ -1,0 +1,49 @@
+# Cursor Rules for Mentor Project
+
+## Project Context
+- **Type:** Full-stack study mentoring app
+- **Frontend:** Next.js 15 (App Router, TypeScript, React 19)
+- **Backend:** Supabase (PostgreSQL, Auth, RLS)
+- **Automation:** n8n workflows
+- **Language:** Norwegian (UI, comments, documentation)
+
+## Code Style
+- Use TypeScript with strict mode
+- Prefer functional components with hooks
+- Use inline styles (no Tailwind in this project)
+- Follow Next.js 15 App Router conventions
+- Use async/await for database calls
+
+## Database Conventions
+- All table names in snake_case
+- Use UUID for primary keys
+- Enable RLS on all tables with user data
+- Use RPC functions for complex queries
+
+## File Organization
+- Keep components in `src/app/` (App Router structure)
+- Database client in `src/lib/supabaseClient.ts`
+- SQL migrations numbered sequentially in `supabase/migrations/`
+- Email templates in `email/templates/`
+- n8n workflows in `n8n/workflows/`
+
+## Multi-Course Architecture
+- Support filtering by course code (e.g., IOS3100)
+- Use `?course=CODE` query param for course-specific views
+- RPC functions should accept optional `p_course_code` parameter
+
+## Comments and Documentation
+- Write comments in Norwegian
+- Document complex RPC functions with usage examples
+- Keep README.md updated with new features
+
+## Environment Variables
+- Never commit `.env.local`
+- Document all required env vars in `.env.example`
+- Use `NEXT_PUBLIC_` prefix for client-side variables
+
+## Testing Approach
+- Manual testing in development
+- Verify RLS policies in Supabase SQL Editor
+- Test with real UUIDs, not mock data
+

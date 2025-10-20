@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dagens plan</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body{margin:0;background:#f6f9fc;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#0f172a}
+    .wrap{max-width:640px;margin:0 auto;padding:24px}
+    .card{background:#fff;border-radius:12px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+    h1{font-size:22px;margin:0 0 12px}
+    h2{font-size:16px;margin:24px 0 8px;color:#0f5ef7}
+    p{margin:8px 0 0;line-height:1.5}
+    .task{padding:12px 0;border-bottom:1px solid #e5e7eb}
+    .task:last-child{border-bottom:0}
+    .meta{font-size:12px;color:#475569;margin-top:4px}
+    .btn{display:inline-block;margin-top:16px;padding:12px 16px;background:#0f5ef7;color:#fff;text-decoration:none;border-radius:10px}
+    .small{font-size:12px;color:#64748b;margin-top:16px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>God morgen, {{name}} 👋</h1>
+      <p>Her er dine viktigste oppgaver for <strong>{{date}}</strong>.</p>
+
+      <h2>Toppsaker (3)</h2>
+      {{#each top3}}
+        <div class="task">
+          <strong>{{task_title}}</strong> <span class="meta">({{task_type}}, {{est_minutes}} min)</span>
+          <div class="meta">Modul: {{module_title}} · Fag: {{course_code}}</div>
+        </div>
+      {{/each}}
+
+      <a class="btn" href="{{app_base_url}}/today?d={{iso_date}}">Start dagens økt</a>
+      <p class="small">Tips: 25 min fokus + 5 min pause. Fullfør én oppgave av gangen.</p>
+    </div>
+  </div>
+</body>
+</html>
+
